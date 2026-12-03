@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagrama de Grassmann — Ciclos de Refrigeración RSW (9F)</title>
+<style>
+  :root{--bg:#ffffff;--bg2:#f4f3ef;--bg3:#eeecea;--text:#1e1e1c;--text2:#4a4a47;--text3:#777773;--border:rgba(0,0,0,.12);--accent:#378ADD;--radius:10px;--font:'Segoe UI',Arial,sans-serif;}
+  @media (prefers-color-scheme: dark){:root{--bg:#1c1c1a;--bg2:#252522;--bg3:#2e2e2b;--text:#dedad2;--text2:#a8a49c;--text3:#8a8780;--border:rgba(255,255,255,.14);}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);padding:18px;max-width:1040px;margin:0 auto;line-height:1.35}
+  h1.titulo{font-size:16px;font-weight:600;text-align:center;margin-bottom:4px}
+  p.subtitulo{font-size:12px;color:var(--text3);text-align:center;margin-bottom:14px}
+  .ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
+  .ctrl label{font-size:12px;font-weight:600;color:var(--text2)}
+  select{font-size:13px;font-weight:500;padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:var(--bg2);color:var(--text);cursor:pointer}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button,.tabs button,.btn{font:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:7px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);cursor:pointer}
+  .seg button.on,.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .seg button small{font-weight:500;opacity:.85;margin-left:4px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+  .metric-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .metric{background:var(--bg2);border-radius:var(--radius);border:.5px solid var(--border);padding:9px 11px 8px}
+  .metric .lbl{font-size:10.5px;font-weight:600;color:var(--text3);margin-bottom:3px}
+  .metric .val{font-size:20px;font-weight:700;line-height:1.1}
+  .metric .unit{font-size:10.5px;color:var(--text3);margin-top:2px}
+  .regime{font-size:12px;color:var(--text2);margin-bottom:8px;text-align:center}
+  .regime b{color:var(--text)}
+  .canvas-wrap{width:100%;border-radius:var(--radius);border:.5px solid var(--border);background:var(--bg2);overflow:hidden;position:relative}
+  canvas{display:block;width:100%}
+  .panel{display:none}.panel.on{display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:11.5px;font-weight:500;color:var(--text2)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .ldot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+  .note{font-size:11.5px;color:var(--text3);margin-top:8px}
+  details{margin-top:14px;background:var(--bg2);border:.5px solid var(--border);border-radius:var(--radius);padding:10px 14px;font-size:12.5px;color:var(--text2)}
+  details summary{cursor:pointer;font-weight:700;color:var(--text)}
+  details p,details li{margin-top:6px}
+  details ul{margin-left:18px}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+  th,td{padding:6px 8px;border-bottom:.5px solid var(--border);text-align:right;white-space:nowrap}
+  th{background:var(--bg3);font-weight:700;color:var(--text2)}
+  th:first-child,td:first-child,td.l,th.l{text-align:left}
+  .tblwrap{overflow-x:auto;border:.5px solid var(--border);border-radius:var(--radius);background:var(--bg2)}
+  .chip{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#7F77DD;color:#fff;font-weight:700;font-size:11px;text-align:center}
+  #tip{position:fixed;pointer-events:none;z-index:20;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.18);display:none}
+  #tip b{display:block;margin-bottom:3px}
+  .footer{margin-top:16px;font-size:11px;color:var(--text3);text-align:center}
+  @media (max-width:760px){.metric-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:480px){.metric-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<h1 class="titulo">Diagrama de Grassmann — Sistemas de Refrigeración RSW con Refrigerantes Naturales</h1>
+<p class="subtitulo">Balance exergético por componente · Capacidad 300 TR · Q<sub>L</sub> = 1 055.1 kW · T<sub>0</sub> = 20 °C · RSW 4 → 0 °C · Datos: Resumen VALORES ESCENARIOS 9F</p>
+
+<div class="ctrl">
+  <label for="selCiclo">Configuración:</label>
+  <select id="selCiclo"></select>
+  <label>Escenario (T<sub>cond</sub> | TSM):</label>
+  <div class="seg" id="segEsc"></div>
+</div>
+<div class="tabs" id="tabs">
+  <button data-tab="grass" class="on">Balance de exergía (Grassmann)</button>
+  <button data-tab="comp">Comparar configuraciones</button>
+  <button data-tab="trend">Tendencia vs TSM</button>
+  <button data-tab="tabla">Tabla de datos</button>
+</div>
+
+<div class="metric-row" id="metricRow"></div>
+<p class="regime" id="regime"></p>
+
+<div class="panel on" id="p-grass">
+  <div class="canvas-wrap"><canvas id="cvGrass"></canvas></div>
+  <div class="canvas-wrap" style="margin-top:10px"><canvas id="cvStack"></canvas></div>
+  <div class="legend" id="legendGrass"></div>
+  <p class="note" id="balNote"></p>
+</div>
+<div class="panel" id="p-comp">
+  <div class="ctrl" style="margin-bottom:8px"><label><input type="checkbox" id="chkPct"> Mostrar en % de la exergía de entrada</label></div>
+  <div class="canvas-wrap"><canvas id="cvComp"></canvas></div>
+  <div class="legend" id="legendComp"></div>
+  <p class="note">Cada barra descompone la exergía de entrada (W<sub>el</sub> más, si aplica, el aporte de exergía del agua de mar) en exergía útil al RSW, rechazo al agua de mar, pérdidas electromecánicas y exergía destruida por grupo de componentes.</p>
+</div>
+<div class="panel" id="p-trend">
+  <div class="canvas-wrap"><canvas id="cvT1"></canvas></div>
+  <div class="canvas-wrap" style="margin-top:10px"><canvas id="cvT2"></canvas></div>
+  <div class="canvas-wrap" style="margin-top:10px"><canvas id="cvT3"></canvas></div>
+  <div class="legend" id="legendTrend"></div>
+  <p class="note">η<sub>ex,sist</sub> = Ėx<sub>P,RSW</sub>/W<sub>el</sub> (referida a T<sub>0</sub>) decrece con la TSM; η<sub>II</sub> = COP<sub>el</sub>/COP<sub>Carnot,ext</sub> (referida al Carnot entre las temperaturas medias entrópicas del RSW y del agua de mar) crece en R-717 y R-744/R-717. Ambas definiciones son válidas pero responden preguntas distintas.</p>
+</div>
+<div class="panel" id="p-tabla">
+  <h3 style="font-size:13px;margin:4px 0">Componentes de la selección actual</h3>
+  <div class="tblwrap"><table id="tblSel"></table></div>
+  <h3 style="font-size:13px;margin:14px 0 4px;display:flex;justify-content:space-between;align-items:center">Resumen de los 20 casos <button class="btn" id="btnCsv">Descargar CSV</button></h3>
+  <div class="tblwrap"><table id="tblAll"></table></div>
+</div>
+
+<details>
+  <summary>Definiciones, casos A–E y criterios Producto–Combustible</summary>
+  <ul>
+    <li><b>Potencias:</b> W<sub>f</sub> = ṁ(h₂ − h₁) (al fluido); W<sub>el</sub> = W<sub>f</sub>/(η<sub>m</sub>·η<sub>e</sub>) con η<sub>m</sub> = 0.92 y η<sub>e</sub> = 0.95. COP<sub>el</sub> = Q<sub>L</sub>/W<sub>el</sub>.</li>
+    <li><b>Eficiencia de compresores:</b> η<sub>ex,comp</sub> = ṁ(e₂ − e₁)/W<sub>f</sub>; η<sub>ex,grupo</sub> = ṁ(e₂ − e₁)/W<sub>el</sub> = 0.874·η<sub>ex,comp</sub>. Las pérdidas electromecánicas W<sub>el</sub> − W<sub>f</sub> no forman parte de Ėx<sub>D</sub> = T<sub>0</sub>·S<sub>gen</sub>.</li>
+    <li><b>Balance global:</b> W<sub>el</sub> = Ėx<sub>P,RSW</sub> + ΣĖx<sub>D</sub> + (W<sub>el</sub> − W<sub>f</sub>) + ΔĖx<sub>SW</sub>, con residuo 0.00 kW en los 20 casos.</li>
+    <li><b>Válvulas:</b> η = e<sub>sal</sub>/e<sub>ent</sub> es referencial; se interpreta junto con Ėx<sub>D</sub> y y*<sub>D</sub>.</li>
+  </ul>
+  <p><b>Casos de análisis:</b></p>
+  <ul id="casoList"></ul>
+</details>
+
+<div id="tip"></div>
+<p class="footer">Autor: Arquímedes Lorenzo Rojas Salinas &nbsp;·&nbsp; Tesis de posgrado — Planta RSW con refrigerantes naturales R-744 y R-717 &nbsp;·&nbsp; Fuente: Resumen VALORES ESCENARIOS 9F</p>
+
+<script>
+const DATA = [{"key": "r717_21", "cyc": "R-717", "pre": "r717", "cycLabel": "Ciclo simple R-717 (NH₃)", "e": 21, "tsm": 14, "regime": "Subcrítico (NH₃)", "COP": 6.579517536935636, "COPf": 7.528052101757017, "etaII": 0.3347861589726353, "etaIIf": 0.383050525140315, "exw": 0.43054801312437896, "Wel": 160.36130218924924, "Wf": 140.15577811340384, "ExP": 69.04324003960929, "dSW": -16.554076090909824, "SumD": 87.66661416469422, "mam": 74.70348613208773, "comps": [{"n": "Compresor", "g": "comp", "Dx": 23.20866695515386, "y": 0.26473780442293654, "eta": 0.7292726459668903, "W": 160.36130218924924, "Wf": 140.15577811340384, "etaInd": 0.8344080617470141}, {"n": "Condensador", "g": "cond", "Dx": 30.111451502816447, "y": 0.34347683881400726, "eta": 0, "caso": "C"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 5.063586651277225, "y": 0.05775957814185176, "eta": 0.9806750203878282}, {"n": "Evaporador", "g": "evap", "Dx": 29.282909055446698, "y": 0.33402577862120436, "eta": 0.7021859462111677, "caso": "E"}]}, {"key": "r717_25", "cyc": "R-717", "pre": "r717", "cycLabel": "Ciclo simple R-717 (NH₃)", "e": 25, "tsm": 18, "regime": "Subcrítico (NH₃)", "COP": 5.577489011968736, "COPf": 6.381566375250267, "etaII": 0.36488544442730303, "etaIIf": 0.4174890668504611, "exw": 0.364977644461849, "Wel": 189.17114811626897, "Wf": 165.33558345361908, "ExP": 69.04324003960929, "dSW": -0.0189358990720843, "SumD": 96.31127931307235, "mam": 76.2772239658512, "comps": [{"n": "Compresor", "g": "comp", "Dx": 27.247734433366205, "y": 0.28291322291331944, "eta": 0.7299625254448466, "W": 189.17114811626897, "Wf": 165.33558345361908, "etaInd": 0.8351973975341495}, {"n": "Condensador", "g": "cond", "Dx": 32.84876476350689, "y": 0.34106872006888944, "eta": 0.05933888839625262, "caso": "B"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 6.9325636883926105, "y": 0.07198080783308268, "eta": 0.9739855107940885}, {"n": "Evaporador", "g": "evap", "Dx": 29.282216427806638, "y": 0.30403724918470854, "eta": 0.7021908925741195, "caso": "E"}]}, {"key": "r717_29", "cyc": "R-717", "pre": "r717", "cycLabel": "Ciclo simple R-717 (NH₃)", "e": 29, "tsm": 22, "regime": "Subcrítico (NH₃)", "COP": 4.807845683452328, "COPf": 5.500967601204035, "etaII": 0.38443101193038487, "etaIIf": 0.4398524163963214, "exw": 0.3146140115591384, "Wel": 219.45379895021372, "Wf": 191.8026202824868, "ExP": 69.04324003960929, "dSW": 16.76624837435668, "SumD": 105.99313186851045, "mam": 77.93141376765541, "comps": [{"n": "Compresor", "g": "comp", "Dx": 31.580165627561126, "y": 0.2979453958086438, "eta": 0.7300965188179508, "W": 219.45379895021372, "Wf": 191.8026202824868, "etaInd": 0.835350708029692}, {"n": "Condensador", "g": "cond", "Dx": 36.00068584056377, "y": 0.33965111895386146, "eta": 0.31774156721077507, "caso": "A"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 9.13078458414506, "y": 0.0861450588654389, "eta": 0.966355287883157}, {"n": "Evaporador", "g": "evap", "Dx": 29.281495816240497, "y": 0.27625842637205583, "eta": 0.7021960388567317, "caso": "E"}]}, {"key": "r717_33", "cyc": "R-717", "pre": "r717", "cycLabel": "Ciclo simple R-717 (NH₃)", "e": 33, "tsm": 26, "regime": "Subcrítico (NH₃)", "COP": 4.196720500772906, "COPf": 4.801739703401491, "etaII": 0.39657790531526643, "etaIIf": 0.45375046374744443, "exw": 0.274623429925178, "Wel": 251.41059544129368, "Wf": 219.73286041569068, "ExP": 69.04324003960929, "dSW": 33.847479296353086, "SumD": 116.84214107971788, "mam": 79.67705377598067, "comps": [{"n": "Compresor", "g": "comp", "Dx": 36.28989433241606, "y": 0.31058909052048744, "eta": 0.7296548729829088, "W": 251.41059544129368, "Wf": 219.73286041569068, "etaInd": 0.8348453924289574}, {"n": "Condensador", "g": "cond", "Dx": 39.5966101066339, "y": 0.3388898024353929, "eta": 0.4608604936284553, "caso": "A"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 11.674891481578236, "y": 0.09992021178054936, "eta": 0.9578138114798379}, {"n": "Evaporador", "g": "evap", "Dx": 29.28074515908968, "y": 0.25060089526357027, "eta": 0.7022013997915721, "caso": "E"}]}, {"key": "r717_37", "cyc": "R-717", "pre": "r717", "cycLabel": "Ciclo simple R-717 (NH₃)", "e": 37, "tsm": 30, "regime": "Subcrítico (NH₃)", "COP": 3.6983577932913594, "COPf": 4.2315306559397685, "etaII": 0.40325077195131737, "etaIIf": 0.4613853225987613, "exw": 0.24201175706057465, "Wel": 285.2887846367651, "Wf": 249.3423977725327, "ExP": 69.04324003960929, "dSW": 51.27915154578329, "SumD": 129.02000618712998, "mam": 81.52764986078328, "comps": [{"n": "Compresor", "g": "comp", "Dx": 41.477211018608514, "y": 0.3214789104757147, "eta": 0.7286132436596896, "W": 285.2887846367651, "Wf": 249.3423977725327, "etaInd": 0.8336535968646334}, {"n": "Condensador", "g": "cond", "Dx": 43.67915840143113, "y": 0.33854562321194664, "eta": 0.5400175253149347, "caso": "A"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 14.583674598987669, "y": 0.11303421097217728, "eta": 0.9483930045229872}, {"n": "Evaporador", "g": "evap", "Dx": 29.279962168102667, "y": 0.22694125534016138, "eta": 0.7022069917307574, "caso": "E"}]}, {"key": "r744_21", "cyc": "R-744", "pre": "r744", "cycLabel": "Ciclo simple R-744 (CO₂)", "e": 21, "tsm": 14, "regime": "Subcrítico", "COP": 4.636585873487849, "COPf": 5.305018161885411, "etaII": 0.23592379936944974, "etaIIf": 0.26993569721905003, "exw": 0.3034071760283668, "Wel": 227.55968050394503, "Wf": 198.88716076044795, "ExP": 69.04324003960929, "dSW": -17.367495105539565, "SumD": 147.21141582636844, "mam": 78.374197547528, "comps": [{"n": "Compresor", "g": "comp", "Dx": 47.38124994731073, "y": 0.32185853034112194, "eta": 0.6657853907933868, "W": 227.55968050394503, "Wf": 198.88716076044795, "etaInd": 0.7617681816857973}, {"n": "Condensador", "g": "cond", "Dx": 37.00867936271076, "y": 0.2513981619901096, "eta": 0, "caso": "C"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 33.656252837465814, "y": 0.22862529137796203, "eta": 0.9702280938323445}, {"n": "Evaporador", "g": "evap", "Dx": 29.165233678881133, "y": 0.1981180162908064, "eta": 0.7030273195928203, "caso": "E"}]}, {"key": "r744_25", "cyc": "R-744", "pre": "r744", "cycLabel": "Ciclo simple R-744 (CO₂)", "e": 25, "tsm": 18, "regime": "Subcrítico", "COP": 3.6889909719662386, "COPf": 4.220813469068922, "etaII": 0.2413378327426018, "etaIIf": 0.27613024341258785, "exw": 0.24139881450237302, "Wel": 286.01316945962327, "Wf": 249.97551010771073, "ExP": 69.04324003960929, "dSW": -0.02024914585898561, "SumD": 180.9525192139504, "mam": 81.56721938173192, "comps": [{"n": "Compresor", "g": "comp", "Dx": 61.12314427039804, "y": 0.3377855391895853, "eta": 0.6602925529412478, "W": 286.01316945962327, "Wf": 249.97551010771073, "etaInd": 0.755483470184494}, {"n": "Condensador", "g": "cond", "Dx": 43.549451773318964, "y": 0.2406678390690321, "eta": 0.048418288361403154, "caso": "B"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 47.125815191547815, "y": 0.26043193759479133, "eta": 0.9611614523003528}, {"n": "Evaporador", "g": "evap", "Dx": 29.154107978685598, "y": 0.1611146841465912, "eta": 0.7031069721633327, "caso": "E"}]}, {"key": "r744_29", "cyc": "R-744", "pre": "r744", "cycLabel": "Ciclo simple R-744 (CO₂)", "e": 29, "tsm": 22, "regime": "Subcrítico", "COP": 2.948302019715233, "COPf": 3.373343271985394, "etaII": 0.23574357488563594, "etaIIf": 0.2697294907158306, "exw": 0.19292988726802524, "Wel": 357.8670003766806, "Wf": 312.77575832921883, "ExP": 69.04324003960929, "dSW": 18.39289158299582, "SumD": 225.33962670660353, "mam": 85.49223489557617, "comps": [{"n": "Compresor", "g": "comp", "Dx": 78.52527263377542, "y": 0.3484752051001523, "eta": 0.654574144721022, "W": 357.8670003766806, "Wf": 312.77575832921883, "etaInd": 0.7489406690171877}, {"n": "Condensador", "g": "cond", "Dx": 52.36623881748437, "y": 0.23238806055921185, "eta": 0.2599366538126794, "caso": "A"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 65.30790723001982, "y": 0.2898198962362353, "eta": 0.9504609524365932}, {"n": "Evaporador", "g": "evap", "Dx": 29.140208025323915, "y": 0.12931683810440062, "eta": 0.703206511895476, "caso": "E"}]}, {"key": "r744_33", "cyc": "R-744", "pre": "r744", "cycLabel": "Ciclo simple R-744 (CO₂)", "e": 33, "tsm": 26, "regime": "Transcrítico", "COP": 1.980914196687082, "COPf": 2.2664922158891097, "etaII": 0.187190641498941, "etaIIf": 0.2141769353534794, "exw": 0.12962632393114962, "Wel": 532.6328630309022, "Wf": 465.5211222890085, "ExP": 69.04324003960929, "dSW": 40.37328621847071, "SumD": 356.104596030918, "mam": 95.03882014306302, "comps": [{"n": "Compresor", "g": "comp", "Dx": 122.64258802838121, "y": 0.34440046378321115, "eta": 0.6437427317374039, "W": 532.6328630309022, "Wf": 465.5211222890085, "etaInd": 0.7365477479832997}, {"n": "Enfriador de gas", "g": "cond", "Dx": 91.63426981071309, "y": 0.2573240301643204, "eta": 0.3058407217958415, "caso": "A"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 112.71968858416537, "y": 0.3165353377645784, "eta": 0.9280404063738383}, {"n": "Evaporador", "g": "evap", "Dx": 29.108049607658316, "y": 0.08174016828788998, "eta": 0.7034369114021559, "caso": "E"}]}, {"key": "r744_37", "cyc": "R-744", "pre": "r744", "cycLabel": "Ciclo simple R-744 (CO₂)", "e": 37, "tsm": 30, "regime": "Transcrítico", "COP": 1.5894655959348352, "COPf": 1.8186105216645718, "etaII": 0.17330752306157113, "etaIIf": 0.19829236048234683, "exw": 0.10401085648265139, "Wel": 663.8080136484165, "Wf": 580.168203928716, "ExP": 69.04324003960929, "dSW": 64.28429970572306, "SumD": 446.84066418337375, "mam": 102.20426274554475, "comps": [{"n": "Compresor", "g": "comp", "Dx": 158.7931489234248, "y": 0.35536861716385676, "eta": 0.6347845255578237, "W": 663.8080136484165, "Wf": 580.168203928716, "etaInd": 0.7262980841622697}, {"n": "Enfriador de gas", "g": "cond", "Dx": 120.39566666328227, "y": 0.2694375787917872, "eta": 0.3480848571158924, "caso": "A"}, {"n": "Válvula de expansión", "g": "vex", "Dx": 138.55432310729446, "y": 0.3100754568980651, "eta": 0.9164302344721682}, {"n": "Evaporador", "g": "evap", "Dx": 29.0975254893722, "y": 0.06511834714629107, "eta": 0.7035123444112866, "caso": "E"}]}, {"key": "casc7474_21", "cyc": "R-744/R-744", "pre": "casc7474", "cycLabel": "Cascada R-744/R-744", "e": 21, "tsm": 14, "regime": "Subcrítico (HTC y LTC)", "COP": 4.331809767700769, "COPf": 4.956304082037494, "etaII": 0.22041585046129683, "etaIIf": 0.2521920485827195, "exw": 0.2834633509594655, "Wel": 243.57025275374082, "Wf": 212.88040090676947, "ExP": 69.04324003960929, "dSW": -17.56129894768138, "SumD": 161.39845981483128, "mam": 79.2487750566731, "comps": [{"n": "Compresor HTC", "g": "comp", "Dx": 25.362843924555033, "y": 0.15714427481930893, "eta": 0.6862251101774047, "W": 135.0704769339383, "Wf": 118.05159684026206, "etaInd": 0.7851545883036668}, {"n": "Condensador HTC", "g": "cond", "Dx": 28.82617183617512, "y": 0.17860252117180503, "eta": 0, "caso": "C"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 19.49371115750525, "y": 0.12078003210111135, "eta": 0.9845627460694396}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 26.07683087280825, "y": 0.16156802798939718, "eta": 0.585611121577108, "caso": "D"}, {"n": "Compresor LTC", "g": "comp", "Dx": 21.084536554386354, "y": 0.13063654125681345, "eta": 0.6796720726372406, "W": 108.49977581980251, "Wf": 94.82880406650739, "etaInd": 0.7776568336810533}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 11.367139520520803, "y": 0.07042904581346106, "eta": 0.9882924415394574}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.18722594888047, "y": 0.18083955684810316, "eta": 0.7028699227356051, "caso": "E"}]}, {"key": "casc7474_25", "cyc": "R-744/R-744", "pre": "casc7474", "cycLabel": "Cascada R-744/R-744", "e": 25, "tsm": 18, "regime": "Subcrítico (HTC y LTC)", "COP": 3.631604953826157, "COPf": 4.155154409412076, "etaII": 0.23758357653734094, "etaIIf": 0.271834755763548, "exw": 0.23764360966362447, "Wel": 290.5327020463437, "Wf": 253.92558158850437, "ExP": 69.04324003960929, "dSW": -0.02031043393998056, "SumD": 184.9026519828252, "mam": 81.81409884928152, "comps": [{"n": "Compresor HTC", "g": "comp", "Dx": 31.18056291157065, "y": 0.16863231855899435, "eta": 0.685216209687738, "W": 165.16546711979865, "Wf": 144.354618262704, "etaInd": 0.7840002399173204}, {"n": "Condensador HTC", "g": "cond", "Dx": 31.52948168191713, "y": 0.17051935893729508, "eta": 0.06585035965005284, "caso": "B"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 27.079178467310225, "y": 0.1464510009830767, "eta": 0.9804455534735778}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 27.283896271425633, "y": 0.14755816630450447, "eta": 0.5189548264572322, "caso": "D"}, {"n": "Compresor LTC", "g": "comp", "Dx": 24.6368151746969, "y": 0.1332420866358656, "eta": 0.6774828223727504, "W": 125.36723492654504, "Wf": 109.57096332580036, "etaInd": 0.7751519706782041}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 14.008556379907157, "y": 0.07576179264972549, "eta": 0.9858883281570892}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.184161095997506, "y": 0.15783527593053828, "eta": 0.7028918534075368, "caso": "E"}]}, {"key": "casc7474_29", "cyc": "R-744/R-744", "pre": "casc7474", "cycLabel": "Cascada R-744/R-744", "e": 29, "tsm": 22, "regime": "Subcrítico (HTC y LTC)", "COP": 3.053477650651493, "COPf": 3.4936815224845477, "etaII": 0.24415332363660044, "etaIIf": 0.2793516288748289, "exw": 0.19981233095397977, "Wel": 345.5404364184169, "Wf": 302.0023414296964, "ExP": 69.04324003960929, "dSW": 18.24802880009705, "SumD": 214.71107258997986, "mam": 84.81889633935602, "comps": [{"n": "Compresor HTC", "g": "comp", "Dx": 38.40712677555354, "y": 0.17887818412093354, "eta": 0.6841205104922264, "W": 202.27106611207418, "Wf": 176.78491178195284, "etaInd": 0.7827465795105566}, {"n": "Condensador HTC", "g": "cond", "Dx": 35.2938163427576, "y": 0.1643781846787006, "eta": 0.340818078857942, "caso": "A"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 37.65560057925037, "y": 0.17537800973664214, "eta": 0.9755802829654926}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 28.67610956866363, "y": 0.1335567338132793, "eta": 0.4371249121331772, "caso": "D"}, {"n": "Compresor LTC", "g": "comp", "Dx": 28.476724712215187, "y": 0.132628114464294, "eta": 0.6752364774736899, "W": 143.26937030634275, "Wf": 125.21742964774356, "etaInd": 0.7725817820065102}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 17.020803381192543, "y": 0.07927305832846401, "eta": 0.9832491037453799}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.180891230346983, "y": 0.13590771485768638, "eta": 0.7029152525651339, "caso": "E"}]}, {"key": "casc7474_33", "cyc": "R-744/R-744", "pre": "casc7474", "cycLabel": "Cascada R-744/R-744", "e": 33, "tsm": 26, "regime": "HTC transcrítico (LTC subcrítico)", "COP": 2.2538931467357224, "COPf": 2.5788251106816067, "etaII": 0.21298635989036444, "etaIIf": 0.24369148728874648, "exw": 0.1474894185894489, "Wel": 468.1233453893251, "Wf": 409.13980387027004, "ExP": 69.04324003960929, "dSW": 38.87633272194955, "SumD": 301.220231108701, "mam": 91.51498774189187, "comps": [{"n": "Compresor HTC", "g": "comp", "Dx": 56.54275437154946, "y": 0.18771233978352847, "eta": 0.6823958064490528, "W": 295.10186245748935, "Wf": 257.91902778784566, "etaInd": 0.7807732339234015}, {"n": "Enfriador de gas HTC", "g": "cond", "Dx": 55.24278866351967, "y": 0.18339667445372973, "eta": 0.4130545647863592, "caso": "A"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 71.60966883098193, "y": 0.23773193642209323, "eta": 0.9642173462861591}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 31.18498807126113, "y": 0.10352886310616846, "eta": 0.2756820333304457, "caso": "D"}, {"n": "Compresor LTC", "g": "comp", "Dx": 35.00450320746992, "y": 0.11620900455002267, "eta": 0.6716869541612899, "W": 173.02148293183572, "Wf": 151.2207760824244, "etaInd": 0.7685205425186383}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 22.46011214581014, "y": 0.07456375709938615, "eta": 0.978725422103726}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.175415818108775, "y": 0.09685742458507136, "eta": 0.7029544381021666, "caso": "E"}]}, {"key": "casc7474_37", "cyc": "R-744/R-744", "pre": "casc7474", "cycLabel": "Cascada R-744/R-744", "e": 37, "tsm": 30, "regime": "HTC transcrítico (LTC subcrítico)", "COP": 1.8726854376228312, "COPf": 2.1426606837789843, "etaII": 0.20418842376830737, "etaIIf": 0.23362519881957364, "exw": 0.12254409078617456, "Wel": 563.4154988353694, "Wf": 492.4251459821128, "ExP": 69.04324003960929, "dSW": 60.83501779552334, "SumD": 362.5468881469699, "mam": 96.72032162388203, "comps": [{"n": "Compresor HTC", "g": "comp", "Dx": 71.34371953247488, "y": 0.19678480733105463, "eta": 0.6798048244194255, "W": 367.3815238673335, "Wf": 321.09145186004946, "etaInd": 0.77780872359202}, {"n": "Enfriador de gas HTC", "g": "cond", "Dx": 69.3189114192724, "y": 0.19119985217242239, "eta": 0.4674082308735084, "caso": "A"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 92.22079143025067, "y": 0.2543692814510272, "eta": 0.9584669866088366}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 33.321306821207045, "y": 0.091908958290932, "eta": 0.1314770359128659, "caso": "D"}, {"n": "Compresor LTC", "g": "comp", "Dx": 40.16701836779698, "y": 0.11079123743992529, "eta": 0.6691017502229072, "W": 196.0339749680358, "Wf": 171.3336941220633, "etaInd": 0.7655626432756375}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 27.003997432351234, "y": 0.07448415174757839, "eta": 0.975155849980176}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.171143143616703, "y": 0.08046171156706014, "eta": 0.7029850191168744, "caso": "E"}]}, {"key": "casc7417_21", "cyc": "R-744/R-717", "pre": "casc7417", "cycLabel": "Cascada R-744/R-717", "e": 21, "tsm": 14, "regime": "Subcrítico (HTC NH₃ / LTC CO₂)", "COP": 4.775169990245075, "COPf": 5.463581224536702, "etaII": 0.2429753869491336, "etaIIf": 0.27800387522784165, "exw": 0.31247579174151985, "Wel": 220.95548475874233, "Wf": 193.11509367914078, "ExP": 69.04324003960929, "dSW": -17.287553021664753, "SumD": 141.3594066611859, "mam": 78.01344335494629, "comps": [{"n": "Compresor HTC (NH₃)", "g": "comp", "Dx": 10.488160053861497, "y": 0.07419499205312745, "eta": 0.7289290067927033, "W": 72.29674121603769, "Wf": 63.18735182281694, "etaInd": 0.8340148819138482}, {"n": "Condensador HTC (NH₃)", "g": "cond", "Dx": 23.60303523410421, "y": 0.16697180464740216, "eta": 0, "caso": "C"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 1.120858775294023, "y": 0.007929141765432902, "eta": 0.9961414665090246}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 29.354074397121074, "y": 0.20765561408642388, "eta": 0.4082249111606654, "caso": "D"}, {"n": "Compresor LTC (CO₂)", "g": "comp", "Dx": 29.646075363564385, "y": 0.20972127758445475, "eta": 0.6745763088193449, "W": 148.65874354270463, "Wf": 129.92774185632385, "etaInd": 0.7718264402967333}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 17.967299543230936, "y": 0.1271036711854306, "eta": 0.9824395784354489}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.17990329400976, "y": 0.20642349867772827, "eta": 0.7029223225437198, "caso": "E"}]}, {"key": "casc7417_25", "cyc": "R-744/R-717", "pre": "casc7417", "cycLabel": "Cascada R-744/R-717", "e": 25, "tsm": 18, "regime": "Subcrítico (HTC NH₃ / LTC CO₂)", "COP": 4.193122630518358, "COPf": 4.797623147046176, "etaII": 0.27431867840378094, "etaIIf": 0.3138657647640514, "exw": 0.27438799383417606, "Wel": 251.62631598722584, "Wf": 219.92140017283538, "ExP": 69.04324003960929, "dSW": -0.019782835633240087, "SumD": 150.89794296884912, "mam": 79.6888375108022, "comps": [{"n": "Compresor HTC (NH₃)", "g": "comp", "Dx": 13.135563276568478, "y": 0.08704931968012407, "eta": 0.7310973796995404, "W": 91.91968103139216, "Wf": 80.33780122143675, "etaInd": 0.8364958577797944}, {"n": "Condensador HTC (NH₃)", "g": "cond", "Dx": 24.4375590070912, "y": 0.16194759535016331, "eta": 0.08137797909279965, "caso": "B"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 1.8134558325274408, "y": 0.012017763773637422, "eta": 0.9939048232738346}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 30.309661842573178, "y": 0.20086199484396022, "eta": 0.3496933322290362, "caso": "D"}, {"n": "Compresor LTC (CO₂)", "g": "comp", "Dx": 32.061632454370624, "y": 0.21247229633202702, "eta": 0.6732467096734139, "W": 159.70663495583366, "Wf": 139.5835989513986, "etaInd": 0.7703051598093981}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 19.962197788565224, "y": 0.13228939636828685, "eta": 0.9807655788994877}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.17787276715299, "y": 0.19336163365180117, "eta": 0.702936854069718, "caso": "E"}]}, {"key": "casc7417_29", "cyc": "R-744/R-717", "pre": "casc7417", "cycLabel": "Cascada R-744/R-717", "e": 29, "tsm": 22, "regime": "Subcrítico (HTC NH₃ / LTC CO₂)", "COP": 3.721871187140212, "COPf": 4.258433852563173, "etaII": 0.2975974690018444, "etaIIf": 0.34050053661538265, "exw": 0.2435504177521228, "Wel": 283.48643651225086, "Wf": 247.76714551170727, "ExP": 69.04324003960929, "dSW": 17.5187651426136, "SumD": 161.20514032947366, "mam": 81.42919659448168, "comps": [{"n": "Compresor HTC (NH₃)", "g": "comp", "Dx": 15.830257673824109, "y": 0.09819945965413987, "eta": 0.7330315974716456, "W": 112.29649616437995, "Wf": 98.14713764766807, "etaInd": 0.8387089215922718}, {"n": "Condensador HTC (NH₃)", "g": "cond", "Dx": 25.449977364400922, "y": 0.1578732372453251, "eta": 0.4077095144162905, "caso": "A"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 2.697601282582787, "y": 0.016733965660582446, "eta": 0.991161234906155}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 31.343226773606823, "y": 0.1944306906687158, "eta": 0.2844115483392393, "caso": "D"}, {"n": "Compresor LTC (CO₂)", "g": "comp", "Dx": 34.59770496913505, "y": 0.2146191175940401, "eta": 0.6718987264156404, "W": 171.18994034787093, "Wf": 149.6200078640392, "etaInd": 0.7687628448691538}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 22.110617831634688, "y": 0.13715826794632383, "eta": 0.979006364025061}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.17575443428929, "y": 0.1809852612308727, "eta": 0.7029520146223872, "caso": "E"}]}, {"key": "casc7417_33", "cyc": "R-744/R-717", "pre": "casc7417", "cycLabel": "Cascada R-744/R-717", "e": 33, "tsm": 26, "regime": "Subcrítico (HTC NH₃ / LTC CO₂)", "COP": 3.3322432171375276, "COPf": 3.812635259882752, "etaII": 0.31488731136849046, "etaIIf": 0.3602829649525062, "exw": 0.2180540880591601, "Wel": 316.6335502083655, "Wf": 276.7377228821114, "ExP": 69.04324003960929, "dSW": 35.360988213509856, "SumD": 172.33349462898164, "mam": 83.23985768013195, "comps": [{"n": "Compresor HTC (NH₃)", "g": "comp", "Dx": 18.589330184287885, "y": 0.10786835272103676, "eta": 0.7347455889125282, "W": 133.49185881523942, "Wf": 116.67188460451926, "etaInd": 0.8406700101974006}, {"n": "Condensador HTC (NH₃)", "g": "cond", "Dx": 26.637600482678955, "y": 0.15457007089670693, "eta": 0.570351502463854, "caso": "A"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 3.78569800978878, "y": 0.021967279303068993, "eta": 0.9879271759987666}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 32.45991835301162, "y": 0.18835524935471704, "eta": 0.21212959976672022, "caso": "D"}, {"n": "Compresor LTC (CO₂)", "g": "comp", "Dx": 37.26332482504801, "y": 0.21622798809524849, "eta": 0.6705328127004143, "W": 183.14169139312602, "Wf": 160.06583827759215, "etaInd": 0.7672000145313664}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 24.42408177973331, "y": 0.1417256803868345, "eta": 0.9771595143741911}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.17354099443307, "y": 0.1692853792423873, "eta": 0.7029678565385032, "caso": "E"}]}, {"key": "casc7417_37", "cyc": "R-744/R-717", "pre": "casc7417", "cycLabel": "Cascada R-744/R-717", "e": 37, "tsm": 30, "regime": "Subcrítico (HTC NH₃ / LTC CO₂)", "COP": 3.004456756900473, "COPf": 3.437593543364385, "etaII": 0.32759121054002927, "etaIIf": 0.37481831869568566, "exw": 0.1966045200031615, "Wel": 351.17829457079176, "Wf": 306.929829454872, "ExP": 69.04324003960929, "dSW": 53.54298062816649, "SumD": 184.34360878708614, "mam": 85.1268643409295, "comps": [{"n": "Compresor HTC (NH₃)", "g": "comp", "Dx": 21.430797024968594, "y": 0.11625462453499438, "eta": 0.736251858148147, "W": 155.57957252169268, "Wf": 135.9765463839594, "etaInd": 0.8423934303754542}, {"n": "Condensador HTC (NH₃)", "g": "cond", "Dx": 28.000019272387043, "y": 0.1518903717715899, "eta": 0.6566226493195657, "caso": "A"}, {"n": "Válvula de expansión HTC", "g": "vex", "Dx": 5.092029434908465, "y": 0.02762248969960046, "eta": 0.9842201110543083}, {"n": "Intercambiador de cascada", "g": "ic", "Dx": 33.66549998937146, "y": 0.18262363534531084, "eta": 0.13298366991861207, "caso": "D"}, {"n": "Compresor LTC (CO₂)", "g": "comp", "Dx": 40.068525459555886, "y": 0.21735782283525962, "eta": 0.6691493494446347, "W": 195.59872204909905, "Wf": 170.95328307091256, "etaInd": 0.7656171046277285}, {"n": "Válvula de expansión LTC", "g": "vex", "Dx": 26.915513333204842, "y": 0.14600730402479978, "eta": 0.9752223633661384}, {"n": "Evaporador LTC", "g": "evap", "Dx": 29.17122427268986, "y": 0.15824375178844494, "eta": 0.7029844384231524, "caso": "E"}]}];
+const CYCLES=[{pre:'r717',name:'R-717',label:'Ciclo simple R-717 (NH₃)',color:'#378ADD'},
+  {pre:'r744',name:'R-744',label:'Ciclo simple R-744 (CO₂)',color:'#E24B4A'},
+  {pre:'casc7474',name:'R-744/R-744',label:'Cascada R-744/R-744',color:'#EF9F27'},
+  {pre:'casc7417',name:'R-744/R-717',label:'Cascada R-744/R-717',color:'#639922'}];
+const SCEN=[21,25,29,33,37];
+const GR={comp:{n:'Compresores',c:'#378ADD'},cond:{n:'Condensador / enfriador de gas',c:'#8a8a86'},vex:{n:'Válvulas de expansión',c:'#EF9F27'},ic:{n:'Intercambiador de cascada',c:'#7F77DD'},evap:{n:'Evaporador',c:'#1D9E75'}};
+const C={motor:'#9C6B4E',sw:'#2FA7B8',util:'#639922',destr:'#E24B4A'};
+const CASOS={
+ A:'Condensador/enfriador de gas con SW sobre T₀ (29–37 °C): sin descomposición. Producto = ganancia de exergía del SW; Combustible = pérdida de exergía del refrigerante.',
+ B:'SW ingresa bajo T₀ y sale sobre T₀ (25 °C, 18→22 °C): con descomposición en tramos. Producto = tramo del SW sobre T₀ (20→22 °C); Combustible = refrigerante + tramo del SW bajo T₀ (18→20 °C).',
+ C:'SW bajo T₀ a la entrada y a la salida (21 °C, 14→18 °C): ninguna corriente gana exergía; no hay Producto y η = 0 (componente disipativo).',
+ D:'Intercambiador de cascada con descomposición en tramos: el CO₂ del LTC cruza T₀ (T₂ > T₀ > T₃). Producto = tramo bajo T₀ del CO₂; Combustible = refrigerante del HTC (evapora bajo T₀) + tramo del CO₂ sobre T₀.',
+ E:'Sin descomposición (ninguna corriente cruza T₀): evaporador, con Producto = exergía de frío del RSW y Combustible = exergía perdida por el refrigerante.'
+};
+const cur={pre:'r717',e:21,tab:'grass'};
+const $=id=>document.getElementById(id);
+const get=(pre,e)=>DATA.find(d=>d.pre===pre&&d.e===e);
+const f=(x,n=2)=>Number(x).toFixed(n);
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function th(){const d=dark();return {text:d?'#dedad2':'#1e1e1c',text2:d?'#a8a49c':'#4a4a47',muted:d?'#8a8780':'#777773',stripe:d?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)',grid:d?'rgba(255,255,255,.10)':'rgba(0,0,0,.10)',bg:d?'#252522':'#f4f3ef'};}
+function derived(d){
+  const g={comp:0,cond:0,vex:0,ic:0,evap:0}; d.comps.forEach(c=>g[c.g]+=c.Dx);
+  return {g,L:d.Wel-d.Wf,etaSist:d.ExP/d.Wel};
+}
+function setup(cv,h){const dpr=window.devicePixelRatio||1,cw=cv.parentElement.clientWidth||800;cv.width=cw*dpr;cv.height=h*dpr;cv.style.width=cw+'px';cv.style.height=h+'px';const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,cw,h);return {x,cw};}
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,Math.max(w,0),h,r);else x.rect(a,b,Math.max(w,0),h);x.fill();}
+function segments(d){
+  const v=derived(d),s=[];
+  s.push({n:'Exergía útil al RSW',c:C.util,v:d.ExP});
+  if(d.dSW>0)s.push({n:'Rechazo al agua de mar',c:C.sw,v:d.dSW});
+  s.push({n:'Pérdidas electromecánicas',c:C.motor,v:v.L});
+  ['comp','cond','vex','ic','evap'].forEach(k=>{if(v.g[k]>0)s.push({n:'Destrucción: '+GR[k].n.toLowerCase(),c:GR[k].c,v:v.g[k],dest:true});});
+  return s;
+}
+/* ---------- métricas ---------- */
+function renderMetrics(){
+  const d=get(cur.pre,cur.e),v=derived(d);
+  const m=[['COP<sub>el</sub>',f(d.COP,3),'Q<sub>L</sub>/W<sub>el</sub> · COP<sub>f</sub> = '+f(d.COPf,3)],
+   ['η<sub>ex,sist</sub>',f(100*v.etaSist,1)+' %','Ėx<sub>P,RSW</sub>/W<sub>el</sub>'],
+   ['η<sub>II</sub>',f(100*d.etaII,1)+' %','COP<sub>el</sub>/COP<sub>Carnot,ext</sub>'],
+   ['W<sub>el</sub> total',f(d.Wel,1)+' kW','potencia eléctrica'],
+   ['Σ Ėx<sub>D</sub>',f(d.SumD,1)+' kW','componentes del fluido'],
+   ['Ėx<sub>P,RSW</sub>',f(d.ExP,2)+' kW','exergía de frío al RSW']];
+  $('metricRow').innerHTML=m.map(x=>`<div class="metric"><div class="lbl">${x[0]}</div><div class="val">${x[1]}</div><div class="unit">${x[2]}</div></div>`).join('');
+  $('regime').innerHTML=`<b>${d.cycLabel}</b> · T<sub>cond</sub> = ${d.e} °C | TSM = ${d.tsm} °C · Régimen: <b>${d.regime}</b>`;
+}
+/* ---------- Grassmann (cascada de exergía) ---------- */
+let rects=[];
+function drawGrass(){
+  const d=get(cur.pre,cur.e),v=derived(d),T=th();
+  const rows=[];
+  rows.push({k:'motor',n:'Pérdidas electromecánicas',sub:'W_el − W_f',loss:v.L,color:C.motor});
+  d.comps.forEach(c=>rows.push({k:'comp',n:c.n,c,loss:c.Dx,color:GR[c.g].c}));
+  rows.push({k:'sw',n:d.dSW>=0?'Rechazo al agua de mar':'Aporte del agua de mar',sub:'ΔĖx_SW',loss:d.dSW,color:C.sw});
+  rows.push({k:'util',n:'Exergía útil al RSW',sub:'Ėx_P,RSW',loss:0,color:C.util});
+  let flow=d.Wel,maxF=d.Wel;
+  rows.forEach(r=>{r.before=flow;flow-=r.loss;r.after=flow;maxF=Math.max(maxF,r.before,r.after);});
+  const ROW=56,PAD={l:12,r:12,t:60,b:46},ch=PAD.t+rows.length*ROW+PAD.b;
+  const {x,cw}=setup($('cvGrass'),ch);
+  const narrow=cw<720,LABEL=narrow?150:226,STAT=narrow?150:270,barX=PAD.l+LABEL+8,barW=cw-PAD.l-PAD.r-LABEL-STAT-16;
+  x.textAlign='center';x.fillStyle=T.text;x.font='bold 14px Arial';x.fillText(d.cycLabel+' — T_cond = '+d.e+' °C | TSM = '+d.tsm+' °C',cw/2,22);
+  x.font='11px Arial';x.fillStyle=T.muted;x.fillText('Exergía que fluye desde W_el (kW) → pérdidas y destrucción en rojo/color · ancho proporcional',barX+barW/2,40);
+  x.textAlign='right';x.font='bold 11px Arial';x.fillStyle=T.text2;x.fillText('Etapa',barX-10,52);
+  x.textAlign='left';x.fillText('Ėx_D / pérdida  ·  % de ΣĖx_D  ·  η  ·  caso',barX+barW+10,52);
+  rects=[];
+  rows.forEach((r,i)=>{
+    const y=PAD.t+i*ROW,cy=y+ROW/2;
+    if(i%2){x.fillStyle=T.stripe;x.fillRect(PAD.l,y,cw-PAD.l-PAD.r,ROW);}
+    const wB=Math.max(r.before/maxF*barW,0),bh=ROW*.56,by=cy-bh/2;
+    if(r.k==='util'){x.fillStyle=C.util+'dd';rr(x,barX,by,Math.max(r.before/maxF*barW,3),bh,4);}
+    else{
+      x.fillStyle=r.color+(dark()?'bb':'cc');rr(x,barX,by,wB,bh,4);
+      if(r.loss>0){const wl=Math.max(r.loss/maxF*barW,1.5);x.fillStyle=(r.k==='comp'||r.k==='sw'||r.k==='motor')&&r.k!=='comp'?r.color:C.destr;x.globalAlpha=.95;rr(x,barX+wB-wl,by+bh*.08,wl,bh*.84,3);x.globalAlpha=1;}
+      if(r.loss<0){const wl=Math.max(-r.loss/maxF*barW,1.5);x.fillStyle=C.sw;rr(x,barX+wB,by,wl,bh,4);}
+    }
+    x.textAlign='right';x.fillStyle=T.text;x.font='bold 12.5px Arial';x.fillText(r.n,barX-10,cy-(r.sub||r.c&&r.c.W?3:-4));
+    x.font='11px Arial';
+    if(r.c&&r.c.W){x.fillStyle='#378ADD';x.fillText('W_el = '+f(r.c.W)+' kW',barX-10,cy+12);}
+    else if(r.sub){x.fillStyle=T.muted;x.fillText(r.sub,barX-10,cy+12);}
+    x.textAlign='left';
+    const sx=barX+barW+10;
+    if(r.k==='util'){
+      x.fillStyle=C.util;x.font='bold 13px Arial';x.fillText(f(d.ExP)+' kW',sx,cy-3);
+      x.fillStyle=T.text2;x.font='11px Arial';x.fillText('η_ex,sist = '+f(100*v.etaSist,1)+' % de W_el',sx,cy+13);
+    } else if(r.k==='motor'||r.k==='sw'){
+      x.fillStyle=r.color;x.font='bold 13px Arial';x.fillText((r.loss<0?'+':'')+f(Math.abs(r.loss))+' kW',sx,cy-3);
+      x.fillStyle=T.text2;x.font='11px Arial';x.fillText(f(100*Math.abs(r.loss)/d.Wel,1)+' % de W_el'+(r.k==='sw'&&r.loss<0?' (entra)':''),sx,cy+13);
+    } else {
+      const c=r.c;x.fillStyle=C.destr;x.font='bold 13px Arial';x.fillText(f(c.Dx)+' kW  ('+f(100*c.Dx/d.SumD,1)+'%)',sx,cy-3);
+      x.fillStyle=T.text2;x.font='11px Arial';
+      let t;
+      if(c.g==='comp')t='η_comp '+f(100*c.etaInd,1)+'% · η_grupo '+f(100*c.eta,1)+'%';
+      else if(c.eta===0&&c.caso==='C')t='η = 0 % (sin Producto)';
+      else t='η = '+f(100*c.eta,1)+' %';
+      x.fillText(t,sx,cy+13);
+      if(c.caso){const w=x.measureText(t).width+sx+8;x.fillStyle='#7F77DD';rr(x,w,cy+2,20,15,7);x.fillStyle='#fff';x.font='bold 10.5px Arial';x.textAlign='center';x.fillText(c.caso,w+10,cy+13);x.textAlign='left';}
+    }
+    x.strokeStyle=T.grid;x.lineWidth=.5;x.beginPath();x.moveTo(PAD.l,y);x.lineTo(cw-PAD.r,y);x.stroke();
+    rects.push({y0:y,y1:y+ROW,r,d});
+  });
+  const res=d.Wel-(d.ExP+d.SumD+v.L+d.dSW);
+  x.textAlign='center';x.fillStyle=T.text2;x.font='bold 11.5px Arial';
+  x.fillText('Balance: W_el '+f(d.Wel)+' = Ėx_P '+f(d.ExP)+' + ΣĖx_D '+f(d.SumD)+' + pérdidas motor '+f(v.L)+' + ΔĖx_SW '+f(d.dSW)+'   (residuo '+f(res,3)+' kW)',cw/2,PAD.t+rows.length*ROW+26);
+  $('balNote').innerHTML=`Exergía de entrada: W<sub>el</sub> = ${f(d.Wel)} kW. ΔĖx<sub>SW</sub> = ${f(d.dSW)} kW (${d.dSW<0?'el agua de mar, al calentarse bajo T<sub>0</sub>, pierde exergía de frío y aporta al balance':'exergía rechazada con el agua de mar, no aprovechada'}). Pasa el cursor sobre cada fila para ver el detalle y el caso A–E aplicado.`;
+}
+function stackBar(x,X,Y,W,H,segs,total,T,labels){
+  let a=X;segs.forEach(s=>{const w=s.v/total*W;x.fillStyle=s.c;x.fillRect(a,Y,Math.max(w,0.8),H);
+    if(labels&&w>34){x.fillStyle='#fff';x.font='bold 11px Arial';x.textAlign='center';x.fillText(f(100*s.v/total,0)+'%',a+w/2,Y+H/2+4);}a+=w;});
+}
+function drawStack(){
+  const d=get(cur.pre,cur.e),T=th(),segs=segments(d),tot=segs.reduce((s,q)=>s+q.v,0);
+  const {x,cw}=setup($('cvStack'),92);
+  x.textAlign='left';x.fillStyle=T.text;x.font='bold 12.5px Arial';x.fillText('Distribución de la exergía de entrada ('+f(tot)+' kW'+(d.dSW<0?' = W_el + aporte del SW':' = W_el')+')',14,22);
+  stackBar(x,14,34,cw-28,34,segs,tot,T,true);
+  x.fillStyle=T.muted;x.font='11px Arial';x.fillText('0 %',14,86);x.textAlign='right';x.fillText('100 %',cw-14,86);
+  const base=[['Exergía útil al RSW',C.util],['Pérdidas electromecánicas',C.motor],['Agua de mar (rechazo / aporte)',C.sw],['Destrucción: compresores',GR.comp.c],['Destrucción: condensador / enfriador de gas',GR.cond.c],['Destrucción: válvulas',GR.vex.c],['Destrucción: intercambiador de cascada',GR.ic.c],['Destrucción: evaporador',GR.evap.c]];
+  const mk=a=>a.map(q=>`<span><span class="ldot" style="background:${q[1]}"></span>${q[0]}</span>`).join('');
+  $('legendGrass').innerHTML=mk(base)+`<span><span class="ldot" style="background:${C.destr}"></span>Segmento rojo = exergía destruida en la etapa (diagrama superior)</span>`;
+  $('legendComp').innerHTML=mk(base);
+}
+/* ---------- Comparar configuraciones ---------- */
+function drawComp(){
+  const T=th(),pct=$('chkPct').checked,ds=CYCLES.map(c=>get(c.pre,cur.e));
+  const tots=ds.map(d=>segments(d).reduce((s,q)=>s+q.v,0)),maxT=Math.max(...tots);
+  const ROW=70,PAD={t:56,b:20},ch=PAD.t+ROW*4+PAD.b;
+  const {x,cw}=setup($('cvComp'),ch);
+  const narrow=cw<720,LAB=narrow?110:150,STAT=narrow?0:250,barX=14+LAB,barW=cw-barX-STAT-14;
+  x.textAlign='center';x.fillStyle=T.text;x.font='bold 14px Arial';x.fillText('Comparación de configuraciones — T_cond = '+cur.e+' °C | TSM = '+(cur.e-7)+' °C',cw/2,22);
+  x.font='11px Arial';x.fillStyle=T.muted;x.fillText(pct?'Escala: % de la exergía de entrada':'Escala común en kW (la barra más larga = mayor exergía de entrada)',cw/2,40);
+  ds.forEach((d,i)=>{
+    const y=PAD.t+i*ROW,segs=segments(d),tot=tots[i],W=pct?barW:tot/maxT*barW;
+    if(i%2){x.fillStyle=T.stripe;x.fillRect(10,y,cw-20,ROW);}
+    x.textAlign='right';x.fillStyle=T.text;x.font='bold 13px Arial';x.fillText(CYCLES[i].name,barX-10,y+ROW/2-2);
+    x.font='11px Arial';x.fillStyle=T.muted;x.fillText(CYCLES[i].pre.startsWith('casc')?'cascada':'ciclo simple',barX-10,y+ROW/2+13);
+    stackBar(x,barX,y+14,W,ROW-28,segs,tot,T,true);
+    if(!narrow){x.textAlign='left';const sx=barX+barW+12;x.fillStyle=T.text;x.font='bold 12px Arial';
+      x.fillText('W_el '+f(d.Wel,1)+' kW · COP_el '+f(d.COP,2),sx,y+ROW/2-4);
+      x.fillStyle=T.text2;x.font='11.5px Arial';x.fillText('η_ex,sist '+f(100*d.ExP/d.Wel,1)+' % · ΣĖx_D '+f(d.SumD,1)+' kW',sx,y+ROW/2+12);}
+  });
+}
+/* ---------- Tendencias ---------- */
+function line(cv,title,key,fmt,ymin,ymax,unit){
+  const T=th(),H=250,{x,cw}=setup(cv,H),P={l:54,r:36,t:42,b:44},w=cw-P.l-P.r,h=H-P.t-P.b;
+  x.textAlign='center';x.fillStyle=T.text;x.font='bold 13px Arial';x.fillText(title,cw/2,20);
+  const X=i=>P.l+w*i/(SCEN.length-1),Y=v=>P.t+h-(v-ymin)/(ymax-ymin)*h;
+  x.strokeStyle=T.grid;x.lineWidth=.5;x.font='11px Arial';x.fillStyle=T.muted;x.textAlign='right';
+  for(let k=0;k<=5;k++){const v=ymin+(ymax-ymin)*k/5,yy=Y(v);x.beginPath();x.moveTo(P.l,yy);x.lineTo(P.l+w,yy);x.stroke();x.fillText(fmt(v),P.l-6,yy+4);}
+  x.textAlign='center';SCEN.forEach((e,i)=>{x.fillText(e+' °C',X(i),P.t+h+16);x.fillText('TSM '+(e-7),X(i),P.t+h+30);});
+  CYCLES.forEach(c=>{
+    x.strokeStyle=c.color;x.fillStyle=c.color;x.lineWidth=2.2;x.beginPath();
+    SCEN.forEach((e,i)=>{const v=key(get(c.pre,e));i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v));});x.stroke();
+    SCEN.forEach((e,i)=>{const v=key(get(c.pre,e));x.beginPath();x.arc(X(i),Y(v),e===cur.e?5:3,0,7);x.fill();});
+  });
+  x.save();x.translate(14,P.t+h/2);x.rotate(-Math.PI/2);x.fillStyle=T.muted;x.textAlign='center';x.fillText(unit,0,0);x.restore();
+}
+function drawTrend(){
+  line($('cvT1'),'COP_el vs temperatura de condensación',d=>d.COP,v=>f(v,1),0,7,'COP_el');
+  line($('cvT2'),'η_ex,sist = Ėx_P,RSW / W_el (%)',d=>100*d.ExP/d.Wel,v=>f(v,0),0,50,'%');
+  line($('cvT3'),'η_II = COP_el / COP_Carnot,ext (%)',d=>100*d.etaII,v=>f(v,0),0,50,'%');
+  $('legendTrend').innerHTML=CYCLES.map(c=>`<span><span class="ldot" style="background:${c.color}"></span>${c.label}</span>`).join('')+'<span style="color:var(--text3)">· Punto grande = escenario seleccionado</span>';
+}
+/* ---------- Tablas ---------- */
+function drawTables(){
+  const d=get(cur.pre,cur.e),v=derived(d);
+  let h='<tr><th class="l">Componente</th><th>Caso</th><th>W_el (kW)</th><th>Ėx_D (kW)</th><th>y*_D (%)</th><th>η (%)</th><th>η_comp / η_grupo</th></tr>';
+  d.comps.forEach(c=>{h+=`<tr><td class="l">${c.n}</td><td>${c.caso?'<span class="chip">'+c.caso+'</span>':'—'}</td><td>${c.W?f(c.W):'—'}</td><td>${f(c.Dx)}</td><td>${f(100*c.Dx/d.SumD,1)}</td><td>${c.g==='comp'?'—':f(100*c.eta,1)}</td><td>${c.g==='comp'?f(100*c.etaInd,1)+' / '+f(100*c.eta,1):'—'}</td></tr>`;});
+  h+=`<tr><td class="l"><b>Total / pérdidas</b></td><td></td><td><b>${f(d.Wel)}</b></td><td><b>${f(d.SumD)}</b></td><td><b>100.0</b></td><td></td><td class="l">motor: ${f(v.L)} kW · ΔĖx_SW: ${f(d.dSW)} kW · Ėx_P: ${f(d.ExP)} kW</td></tr>`;
+  $('tblSel').innerHTML=h;
+  let a='<tr><th class="l">Configuración</th><th>T_cond (°C)</th><th>TSM (°C)</th><th>W_el (kW)</th><th>COP_el</th><th>η_II (%)</th><th>η_ex,sist (%)</th><th>ΣĖx_D (kW)</th></tr>';
+  DATA.forEach(q=>{a+=`<tr${q.pre===cur.pre&&q.e===cur.e?' style="background:var(--bg3)"':''}><td class="l">${q.cyc}</td><td>${q.e}</td><td>${q.tsm}</td><td>${f(q.Wel,1)}</td><td>${f(q.COP)}</td><td>${f(100*q.etaII,1)}</td><td>${f(100*q.ExP/q.Wel,1)}</td><td>${f(q.SumD,1)}</td></tr>`;});
+  $('tblAll').innerHTML=a;
+}
+function csv(){
+  let s='Configuracion,T_cond_C,TSM_C,W_el_kW,W_f_kW,COP_el,COP_f,eta_II,eta_ex_sist,Ex_P_RSW_kW,SumEx_D_kW,Perdida_motor_kW,dEx_SW_kW\n';
+  DATA.forEach(q=>{s+=[q.cyc,q.e,q.tsm,f(q.Wel,3),f(q.Wf,3),f(q.COP,4),f(q.COPf,4),f(q.etaII,4),f(q.ExP/q.Wel,4),f(q.ExP,3),f(q.SumD,3),f(q.Wel-q.Wf,3),f(q.dSW,3)].join(',')+'\n';});
+  const b=new Blob([s],{type:'text/csv'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='resultados_9F.csv';a.click();URL.revokeObjectURL(u);
+}
+/* ---------- control ---------- */
+function render(){
+  renderMetrics();
+  ({grass:()=>{drawGrass();drawStack();},comp:drawComp,trend:drawTrend,tabla:drawTables})[cur.tab]();
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+cur.tab));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===cur.tab));
+  document.querySelectorAll('#segEsc button').forEach(b=>b.classList.toggle('on',+b.dataset.e===cur.e));
+}
+function init(){
+  $('selCiclo').innerHTML=CYCLES.map(c=>`<option value="${c.pre}">${c.label}</option>`).join('');
+  $('segEsc').innerHTML=SCEN.map(e=>`<button data-e="${e}">${e} °C<small>TSM ${e-7}</small></button>`).join('');
+  $('casoList').innerHTML=Object.keys(CASOS).map(k=>`<li><span class="chip">${k}</span> ${CASOS[k]}</li>`).join('');
+  $('selCiclo').onchange=e=>{cur.pre=e.target.value;render();};
+  $('segEsc').onclick=e=>{const b=e.target.closest('button');if(b){cur.e=+b.dataset.e;render();}};
+  $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur.tab=b.dataset.tab;render();}};
+  $('chkPct').onchange=render;$('btnCsv').onclick=csv;
+  const cv=$('cvGrass'),tip=$('tip');
+  cv.addEventListener('mousemove',ev=>{
+    const r=cv.getBoundingClientRect(),y=ev.clientY-r.top,hit=rects.find(q=>y>=q.y0&&y<q.y1);
+    if(!hit){tip.style.display='none';return;}
+    const q=hit.r,d=hit.d;let html='';
+    if(q.c){const c=q.c;html=`<b>${c.n}</b>Ėx_D = ${f(c.Dx)} kW (${f(100*c.Dx/d.SumD,1)} % de ΣĖx_D; ${f(100*c.Dx/d.Wel,1)} % de W_el)<br>`+(c.g==='comp'?`W_el = ${f(c.W)} kW · W_f = ${f(c.Wf)} kW<br>η_comp = ${f(100*c.etaInd,1)} % · η_grupo = ${f(100*c.eta,1)} %`:`η = ${f(100*c.eta,1)} %`)+(c.caso?`<br><span style="color:var(--text3)">Caso ${c.caso}: ${CASOS[c.caso]}</span>`:'');}
+    else if(q.k==='motor')html=`<b>Pérdidas electromecánicas</b>${f(q.loss)} kW = W_el − W_f (η_m·η_e = 0.874). No forman parte de Ėx_D del fluido.`;
+    else if(q.k==='sw')html=`<b>${q.n}</b>ΔĖx_SW = ${f(d.dSW)} kW. ${d.dSW<0?'Al calentarse bajo T₀ el agua de mar pierde exergía de frío y la aporta al balance.':'Exergía que sale con el agua de mar, no aprovechada.'}`;
+    else html=`<b>Exergía útil al RSW</b>Ėx_P = ${f(d.ExP)} kW<br>η_ex,sist = ${f(100*d.ExP/d.Wel,1)} % de W_el`;
+    tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(ev.clientX+14,innerWidth-320)+'px';tip.style.top=(ev.clientY+14)+'px';});
+  cv.addEventListener('mouseleave',()=>tip.style.display='none');
+  addEventListener('resize',render);
+  render();
+}
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',init);else init();
+</script>
+</body>
+</html>
