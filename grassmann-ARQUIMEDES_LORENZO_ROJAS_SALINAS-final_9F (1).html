@@ -220,7 +220,7 @@ function drawGrass(){
 }
 function stackBar(x,X,Y,W,H,segs,total,T,labels){
   let a=X;segs.forEach(s=>{const w=s.v/total*W;x.fillStyle=s.c;x.fillRect(a,Y,Math.max(w,0.8),H);
-    if(labels&&w>34){x.fillStyle='#fff';x.font='bold 11px Arial';x.textAlign='center';x.fillText(f(100*s.v/total,0)+'%',a+w/2,Y+H/2+4);}a+=w;});
+    if(labels&&w>15){x.fillStyle='#fff';x.font='bold 11px Arial';x.textAlign='center';x.fillText(f(100*s.v/total,0)+'%',a+w/2,Y+H/2+4);}a+=w;});
 }
 function drawStack(){
   const d=get(cur.pre,cur.e),T=th(),segs=segments(d),tot=segs.reduce((s,q)=>s+q.v,0);
