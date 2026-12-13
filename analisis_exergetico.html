@@ -164,7 +164,7 @@ function lineChart(cv,o){
     const ser=o.series().filter(s=>s.show!==false);
     x.fillStyle='#faf9f7';x.fillRect(P.l,P.t,pw,ph);
     if(o.shade&&ser.some(s=>s.co2)){x.fillStyle='rgba(200,146,47,.10)';x.fillRect(X(2.5),P.t,P.l+pw-X(2.5),ph);x.fillStyle='rgba(150,100,20,.75)';x.font='10.5px sans-serif';x.textAlign='right';x.fillText('CO₂ transcrítico (T > 31.1 °C)',P.l+pw-6,P.t+14);}
-    x.strokeStyle='rgba(15,17,23,.08)';x.lineWidth=.7;x.fillStyle='#8a8e9c';x.font='11px sans-serif';x.textAlign='right';
+    x.strokeStyle='rgba(15,17,23,.08)';x.lineWidth=.7;x.fillStyle='#000000';x.font='11px sans-serif';x.textAlign='right';
     for(let v=o.ymin;v<=o.ymax+1e-9;v+=o.ystep){const y=Y(v);x.beginPath();x.moveTo(P.l,y);x.lineTo(P.l+pw,y);x.stroke();x.fillText(o.yfmt(v),P.l-7,y+4);}
     x.textAlign='center';SC.forEach((e,i)=>{x.fillText(e+' °C',X(i),h-P.b+16);x.fillStyle='#b0b3be';x.fillText('TSM '+(e-7),X(i),h-P.b+30);x.fillStyle='#000000';});
     x.fillStyle='#000000';x.font='11.5px sans-serif';x.fillText('Temperatura de condensación T_cond',P.l+pw/2,h-6);
@@ -235,7 +235,7 @@ function bars(cv){
     const{x,w,h}=prep(cv,360),P={l:56,r:16,t:34,b:48},pw=w-P.l-P.r,ph=h-P.t-P.b;
     const Y=v=>P.t+ph-v/mx*ph,bw=Math.min(90,pw/cats.length*.62),X=i=>P.l+pw*(i+.5)/cats.length;
     x.fillStyle='#2c2f3a';x.font='bold 12.5px sans-serif';x.textAlign='center';x.fillText(title,P.l+pw/2,16);
-    x.strokeStyle='rgba(15,17,23,.08)';x.fillStyle='#8a8e9c';x.font='11px sans-serif';x.textAlign='right';
+    x.strokeStyle='rgba(15,17,23,.08)';x.fillStyle='#000000';x.font='11px sans-serif';x.textAlign='right';
     const step=mx>300?100:mx>150?50:25;for(let v=0;v<=mx;v+=step){const y=Y(v);x.beginPath();x.moveTo(P.l,y);x.lineTo(P.l+pw,y);x.stroke();x.fillText(v+' kW',P.l-6,y+4);}
     cats.forEach((c,i)=>{let acc=0;segs.forEach(s=>{const v=s.vals[i];if(v<=0)return;x.fillStyle=s.col+'dd';x.fillRect(X(i)-bw/2,Y(acc+v),bw,Y(acc)-Y(acc+v));
         if(Y(acc)-Y(acc+v)>15){x.fillStyle='#fff';x.font='bold 10.5px sans-serif';x.textAlign='center';x.fillText(f(v,1),X(i),(Y(acc)+Y(acc+v))/2+4);}acc+=v;});
