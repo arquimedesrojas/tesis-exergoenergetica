@@ -26,7 +26,7 @@ body{font-family:var(--body);background:var(--paper);color:var(--ink);padding-bo
 .kpi .v{font-size:19px;font-weight:700;line-height:1.1}.kpi .s{font-size:10.5px;color:var(--ink3);margin-top:3px}
 .bar{position:sticky;top:0;z-index:10;background:rgba(247,245,240,.96);backdrop-filter:blur(4px);border-bottom:.5px solid var(--border);padding:9px 0;margin:10px 0 0}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-#.lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);margin-right:2px}
+
 .lbl{
   font-family:'Segoe UI',Arial,sans-serif;
   font-size:13px;
@@ -175,7 +175,7 @@ function lineChart(cv,o){
     if(o.shade&&ser.some(s=>s.co2)){x.fillStyle='rgba(200,146,47,.10)';x.fillRect(X(2.5),P.t,P.l+pw-X(2.5),ph);x.fillStyle='rgba(150,100,20,.75)';x.font='10.5px sans-serif';x.textAlign='right';x.fillText('CO₂ transcrítico (T > 31.1 °C)',P.l+pw-6,P.t+14);}
     x.strokeStyle='rgba(15,17,23,.08)';x.lineWidth=.7;x.fillStyle='#000000';x.font='11px sans-serif';x.textAlign='right';
     for(let v=o.ymin;v<=o.ymax+1e-9;v+=o.ystep){const y=Y(v);x.beginPath();x.moveTo(P.l,y);x.lineTo(P.l+pw,y);x.stroke();x.fillText(o.yfmt(v),P.l-7,y+4);}
-    #x.textAlign='center';SC.forEach((e,i)=>{x.fillText(e+' °C',X(i),h-P.b+16);x.fillStyle='#b0b3be';x.fillText('TSM '+(e-7),X(i),h-P.b+30);x.fillStyle='#000000';});
+    
     x.textAlign='center';
 SC.forEach((e,i)=>{
   x.fillStyle='#000000';
@@ -259,7 +259,7 @@ function bars(cv){
     cats.forEach((c,i)=>{let acc=0;segs.forEach(s=>{const v=s.vals[i];if(v<=0)return;x.fillStyle=s.col+'dd';x.fillRect(X(i)-bw/2,Y(acc+v),bw,Y(acc)-Y(acc+v));
         if(Y(acc)-Y(acc+v)>15){x.fillStyle='#fff';x.font='bold 10.5px sans-serif';x.textAlign='center';x.fillText(f(v,1),X(i),(Y(acc)+Y(acc+v))/2+4);}acc+=v;});
       x.fillStyle='#2c2f3a';x.font='bold 11.5px sans-serif';x.textAlign='center';x.fillText(f(tot[i],1)+' kW',X(i),Y(tot[i])-6);
-     # x.fillStyle='#000000';x.font='11.5px sans-serif';x.fillText(c.lab,X(i),h-P.b+16);x.fillStyle='#b0b3be';x.fillText(c.sub,X(i),h-P.b+30);});
+     
     x.fillStyle='#000000';
 x.font='11.5px sans-serif';
 x.fillText(c.lab,X(i),h-P.b+16);
