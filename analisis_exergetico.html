@@ -183,7 +183,11 @@ SC.forEach((e,i)=>{
   x.fillText(e+' °C',X(i),h-P.b+16);
 
   x.fillStyle='#4B5563';
-  x.font='600 11px "Segoe UI",Arial,sans-serif';
+
+ x.font=cv.id.startsWith('m')
+  ? '600 9px "Segoe UI",Arial,sans-serif'
+  : '600 11px "Segoe UI",Arial,sans-serif';
+ 
   x.fillText('TSM '+(e-7)+' °C',X(i),h-P.b+30);
 });
    x.fillStyle='#000000';x.font='11.5px sans-serif';
