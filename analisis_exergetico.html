@@ -186,7 +186,7 @@ SC.forEach((e,i)=>{
   x.font='600 11px "Segoe UI",Arial,sans-serif';
   x.fillText('TSM '+(e-7)+' °C',X(i),h-P.b+30);
 });
-   x.fillStyle='#000000';x.font='11.5px sans-serif';x.fillText('Temperatura de condensación T_cond',P.l+pw/2,h-6);
+   x.fillStyle='#000000';x.font='11.5px sans-serif';x.fillText('Temperatura de condensación/salida enfriador de gas',P.l+pw/2,h-6);
     x.save();x.translate(13,P.t+ph/2);x.rotate(-Math.PI/2);x.fillText(o.ylabel,0,0);x.restore();
     (o.hl||[]).forEach(l=>{const y=Y(l.y);x.setLineDash([5,4]);x.strokeStyle='rgba(200,75,47,.55)';x.beginPath();x.moveTo(P.l,y);x.lineTo(P.l+pw,y);x.stroke();x.setLineDash([]);x.fillStyle='rgba(200,75,47,.85)';x.textAlign='left';x.font='10.5px sans-serif';x.fillText(l.t,P.l+6,y-5);});
     if(cv._hv!=null){x.strokeStyle='rgba(15,17,23,.25)';x.lineWidth=1;x.beginPath();x.moveTo(X(cv._hv),P.t);x.lineTo(X(cv._hv),P.t+ph);x.stroke();}
